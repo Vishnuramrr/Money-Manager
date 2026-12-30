@@ -4,7 +4,7 @@ A smart and simple Money Manager app to track income, expenses, savings, and man
 
 The downloadable app is named **Smart Finance AI**. It manages income, expenses, transfers, accounts and monthly budgets in INR, with exact ledger-backed chat reports.
 
-This is the **download/distribution repository** for the existing Windows launcher and a standalone Android offline preview. The repository does not include the desktop application source, Python environment, databases, AI model weights or signing keys.
+This repository contains the **complete application source** for the Windows application and standalone Android offline preview, together with setup guides, dependency manifests, tests and packaging scripts. Personal ledgers, backups, credentials, signing keys, installed environments, generated builds and AI model weights are excluded.
 
 ## Downloads
 
@@ -16,7 +16,68 @@ This is the **download/distribution repository** for the existing Windows launch
 | Android APK | [SmartFinanceAI-Android-Offline-Preview.apk](https://github.com/Vishnuramrr/Money-Manager/releases/download/v0.1.0-preview/SmartFinanceAI-Android-Offline-Preview.apk) | Standalone offline preview for Android 12+ on ARM64 phones or x86_64 test devices. |
 | ZIP bundle | [SmartFinanceAI-Packages.zip](https://github.com/Vishnuramrr/Money-Manager/releases/download/v0.1.0-preview/SmartFinanceAI-Packages.zip) | Both packages, platform instructions and package checksums. |
 
-Use these named release assets. GitHub's automatically generated **Source code** archives contain this distribution repository, not the complete desktop app or its runtime.
+The existing preview release and its three packages are preserved. Its tag remains at the original release commit, so its automatically generated source archives describe that earlier snapshot. For the complete current source, clone the default `main` branch or use **Code → Download ZIP** on the repository page. Installed dependencies and local AI models must be set up separately.
+
+## Source layout
+
+```text
+api/                     FastAPI application, routes, schemas and dependencies
+core/                    Ledger reports, local AI, knowledge retrieval and voice
+database/                SQLite schema, initialization, validation and repositories
+frontend/                React UI, styles, Vite configuration and browser tests
+packaging/android/       Native Android shell, Python bridge and web adapters
+packaging/windows/       Windows launcher C# source
+scripts/                 Build, device connection, model and recovery utilities
+tests/                   Python API, ledger, AI, speech and Android-backend tests
+docs/                    Architecture, API, setup, data model and packaging guides
+data/                    Placeholder for a locally generated knowledge index
+requirements*.txt        Pinned Python dependency manifests
+```
+
+## Install from source
+
+The supported desktop workflow is Windows. Use Python 3.14, Node.js 24/npm, and Edge for browser tests. The existing manifests pin the validated dependencies. Initial dependency/model downloads require internet; the local application does not need a cloud AI service.
+
+```powershell
+git clone https://github.com/Vishnuramrr/Money-Manager.git D:/Smart-Finance-AI
+Set-Location D:/Smart-Finance-AI
+py -3.14 -m venv .venv
+& ./.venv/Scripts/python.exe -m pip install -r requirements-knowledge.txt -r requirements-test.txt
+npm.cmd --prefix frontend ci
+```
+
+Use an empty destination when cloning. On a new profile only, initialize a new ledger with `& ./.venv/Scripts/python.exe -B -m database.initialize`. Never initialize over or replace an existing financial database to resolve setup problems. Start the API and frontend in separate terminals:
+
+```powershell
+& ./.venv/Scripts/python.exe -B -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
+# In a second terminal, from the same project root:
+npm.cmd --prefix frontend run dev
+```
+
+Open `http://127.0.0.1:5173`. The starter ledger contains accounts/categories with no personal transactions. Supported ledger chat uses SQL/Python figures and is read-only. For knowledge chat, download the pinned embedding assets, install the configured local Ollama model, and index your own approved documents as described in the [Windows setup](docs/windows-setup.md) and [knowledge guide](docs/local-knowledge.md). Speech models and voice packs are optional external prerequisites.
+
+If cloning elsewhere, replace the example paths in the guides. Configure local overrides using the documented environment variables; `frontend/.env.example` is the safe frontend template. Do not commit `.env.local`, ledgers, model files or signing material.
+
+## Test and build source
+
+```powershell
+& ./.venv/Scripts/python.exe -B -m unittest discover -s tests
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run build
+# Optional Windows launcher build:
+& ./scripts/build-windows-launcher.ps1
+```
+
+Browser tests use disposable data and installed Edge; stop an existing frontend on port 5173 before starting them. Tests contain fixed demo/mock fixtures, not an exported user ledger. Knowledge integration checks that need local assets may skip when those assets are absent. See [test setup](docs/windows-setup.md#test-and-build), [Android source build prerequisites](docs/source-packaging.md), and [packaging details](docs/desktop-android-packaging.md).
+
+## Documentation
+
+- [Architecture](docs/architecture.md) and [database design](docs/database-design.md)
+- [API reference](docs/api.md) and [local AI workflow](docs/local-rag.md)
+- [Windows setup](docs/windows-setup.md) and [Android testing](docs/android-testing.md)
+- [Backup/recovery procedures](docs/backup-restore.md) and [known limitations](docs/known-limitations.md)
+
+Some development guides document backend capabilities or earlier UI layouts. The checked-in application is the current UI; hidden backup/expense-check endpoints remain in the backend source.
 
 ## Included features
 

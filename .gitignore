@@ -1,0 +1,64 @@
+# Private runtime data and generated outputs
+/runtime/
+/backups/*
+!/backups/.gitignore
+/dist/
+.venv/
+venv/
+node_modules/
+**/build/
+.gradle/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+/data/*
+!/data/.gitignore
+!/data/.gitkeep
+*.db
+*.db-*
+*.sqlite*
+*.journal
+*.log
+# Secrets and local machine settings
+.env
+.env.*
+!.env.example
+!.env.sample
+local.properties
+*.keystore
+*.jks
+*.pem
+*.p12
+*.pfx
+*.key
+credentials*.json
+service-account*.json
+# Downloaded models, recordings, installers and package outputs
+*.onnx
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.mp3
+*.wav
+*.exe
+*.apk
+*.aab
+*.zip
+# Android generated copies (build-android.ps1 recreates them)
+/packaging/android/app/src/main/assets/web/
+/packaging/android/app/src/main/python/core/
+/packaging/android/app/src/main/python/database/
+# Editor and operating-system files
+.vscode/
+.idea/
+.vs/
+*.iml
+.DS_Store
+Thumbs.db
